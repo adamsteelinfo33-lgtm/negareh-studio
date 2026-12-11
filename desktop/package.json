@@ -1,0 +1,54 @@
+{
+  "name": "negareh-studio",
+  "productName": "Negareh Studio",
+  "version": "1.0.0",
+  "description": "Negareh Studio desktop app (loads the live web app, so it updates itself)",
+  "main": "main.js",
+  "author": { "name": "Negareh Studio", "email": "negareh-studio@users.noreply.github.com" },
+  "homepage": "https://adamsteelinfo33-lgtm.github.io/negareh-studio/",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --publish never"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.negareh.studio",
+    "productName": "Negareh Studio",
+    "copyright": "Negareh Studio",
+    "publish": [],
+    "directories": { "output": "release", "buildResources": "build" },
+    "files": ["main.js", "app.config.json", "offline/**/*", "build/icon.png"],
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }, { "target": "portable", "arch": ["x64"] }],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Negareh Studio",
+      "artifactName": "Negareh-Studio-Setup.${ext}"
+    },
+    "portable": { "artifactName": "Negareh-Studio-Portable.${ext}" },
+    "mac": {
+      "target": [{ "target": "dmg", "arch": ["universal"] }],
+      "category": "public.app-category.graphics-design",
+      "icon": "build/icon.png",
+      "identity": null,
+      "artifactName": "Negareh-Studio.${ext}"
+    },
+    "linux": {
+      "target": ["AppImage", "deb"],
+      "category": "Graphics",
+      "icon": "build/icon.png",
+      "synopsis": "Persian graphic design editor",
+      "artifactName": "Negareh-Studio.${ext}"
+    }
+  }
+}

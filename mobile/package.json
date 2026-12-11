@@ -1,0 +1,20 @@
+{
+  "name": "negareh-studio-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Negareh Studio for Android and iOS (loads the live web app, so it updates itself)",
+  "scripts": {
+    "assets": "capacitor-assets generate --android --ios --iconBackgroundColor '#ff4a1c' --iconBackgroundColorDark '#ff4a1c' --splashBackgroundColor '#1c1a18' --splashBackgroundColorDark '#1c1a18'"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/core": "^9.1.1",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/ios": "^9.1.1",
+    "@capacitor/share": "^9.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.1.1"
+  }
+}

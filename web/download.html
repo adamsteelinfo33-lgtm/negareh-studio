@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دانلود نگاره استودیو</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;900&display=swap">
+<style>
+  :root{--bg:#f4f1ec;--card:#fff;--ink:#1c1a18;--mute:#6f675e;--line:#e4ded5;--acc:#ff4a1c}
+  @media (prefers-color-scheme:dark){:root{--bg:#161412;--card:#211e1b;--ink:#f3efe9;--mute:#a69d92;--line:#36312c}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Vazirmatn,Tahoma,system-ui,sans-serif;line-height:1.8}
+  main{max-width:880px;margin:0 auto;padding:40px 20px 60px}
+  header{display:flex;gap:18px;align-items:center;margin-bottom:28px}
+  header img{width:72px;height:72px;border-radius:18px}
+  h1{margin:0;font-size:28px;font-weight:900}
+  header p{margin:0;color:var(--mute)}
+  .hero{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;margin-bottom:22px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+  .hero b{font-size:17px}
+  .btn{display:inline-flex;align-items:center;gap:8px;background:var(--acc);color:#fff;text-decoration:none;border:0;border-radius:12px;padding:11px 20px;font:inherit;font-weight:700;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:10px}
+  .card.mine{outline:2px solid var(--acc)}
+  .card h2{margin:0;font-size:18px}
+  .card p{margin:0;color:var(--mute);font-size:14px}
+  .card .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+  ol{margin:0;padding-inline-start:20px;color:var(--mute);font-size:14px}
+  footer{margin-top:30px;color:var(--mute);font-size:13px;text-align:center}
+  .tag{font-size:12px;background:var(--acc);color:#fff;border-radius:999px;padding:1px 9px;margin-inline-start:6px;vertical-align:middle}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="icons/icon-192.png" alt="">
+    <div>
+      <h1>نگاره استودیو</h1>
+      <p>ویرایشگر طراحی گرافیک فارسی. همه نسخه‌ها خودشان آنلاین به‌روز می‌شوند.</p>
+    </div>
+  </header>
+
+  <div class="hero">
+    <div><b>بدون نصب هم کار می‌کند</b><br><span style="color:var(--mute);font-size:14px">نسخه وب را باز کنید یا با یک دکمه روی همین دستگاه نصبش کنید.</span></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn" id="install" hidden>نصب روی این دستگاه</button>
+      <a class="btn ghost" href="./">باز کردن نسخه وب</a>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card" data-os="android">
+      <h2>اندروید</h2>
+      <p>فایل APK را دانلود و باز کنید. اگر گوشی پرسید، «نصب از منابع ناشناس» را برای مرورگر اجازه دهید.</p>
+      <div class="row"><a class="btn" href="https://github.com/__REPO__/releases/latest/download/Negareh-Studio.apk">دانلود APK</a></div>
+    </div>
+    <div class="card" data-os="ios">
+      <h2>آیفون و آیپد</h2>
+      <ol>
+        <li>همین صفحه را در <b>Safari</b> باز کنید.</li>
+        <li>دکمه اشتراک‌گذاری (مربع با فلش) را بزنید.</li>
+        <li>«Add to Home Screen» را انتخاب کنید.</li>
+      </ol>
+      <p>نگاره مثل یک اپ روی صفحه اصلی می‌نشیند و خودش به‌روز می‌شود.</p>
+      <div class="row"><a class="btn ghost" href="https://github.com/__REPO__/releases/latest/download/Negareh-Studio-unsigned.ipa">فایل IPA (برای Sideloadly/AltStore)</a></div>
+    </div>
+    <div class="card" data-os="windows">
+      <h2>ویندوز</h2>
+      <p>نصب‌کننده را اجرا کنید. اگر ویندوز هشدار «SmartScreen» داد، «More info» و بعد «Run anyway» را بزنید.</p>
+      <div class="row">
+        <a class="btn" href="https://github.com/__REPO__/releases/latest/download/Negareh-Studio-Setup.exe">دانلود نصب‌کننده</a>
+        <a class="btn ghost" href="https://github.com/__REPO__/releases/latest/download/Negareh-Studio-Portable.exe">نسخه بدون نصب</a>
+      </div>
+    </div>
+    <div class="card" data-os="mac">
+      <h2>مک</h2>
+      <p>فایل DMG را باز کنید و نگاره را به Applications بکشید. بار اول روی اپ راست‌کلیک کنید و «Open» را بزنید.</p>
+      <div class="row"><a class="btn" href="https://github.com/__REPO__/releases/latest/download/Negareh-Studio.dmg">دانلود برای مک</a></div>
+    </div>
+    <div class="card" data-os="linux">
+      <h2>لینوکس</h2>
+      <p>AppImage روی بیشتر توزیع‌ها اجرا می‌شود (اجازه اجرا را بدهید). برای اوبونتو و دبیان، بسته deb هم هست.</p>
+      <div class="row">
+        <a class="btn" href="https://github.com/__REPO__/releases/latest/download/Negareh-Studio.AppImage">AppImage</a>
+        <a class="btn ghost" href="https://github.com/__REPO__/releases/latest/download/Negareh-Studio.deb">deb</a>
+      </div>
+    </div>
+    <div class="card" data-os="chromeos">
+      <h2>کروم‌بوک و سیستم‌های دیگر</h2>
+      <p>در Chrome یا Edge نسخه وب را باز کنید و از نوار آدرس، آیکن «نصب» را بزنید.</p>
+      <div class="row"><a class="btn ghost" href="./">باز کردن نسخه وب</a></div>
+    </div>
+  </div>
+
+  <footer>آدرس همیشگی: <span dir="ltr">__APP_URL__</span></footer>
+</main>
+<script>
+  (function(){
+    var ua=navigator.userAgent, os=/Android/i.test(ua)?'android':/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?'ios':/Windows/i.test(ua)?'windows':/CrOS/i.test(ua)?'chromeos':/Mac/i.test(ua)?'mac':/Linux/i.test(ua)?'linux':'';
+    var card=document.querySelector('[data-os="'+os+'"]');
+    if(card){card.classList.add('mine');card.querySelector('h2').insertAdjacentHTML('beforeend','<span class="tag">دستگاه شما</span>');card.parentNode.prepend(card)}
+    var ev, btn=document.getElementById('install');
+    addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e;btn.hidden=false});
+    btn.onclick=function(){if(ev){ev.prompt();ev=null;btn.hidden=true}};
+  })();
+</script>
+</body>
+</html>

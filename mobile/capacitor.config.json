@@ -1,0 +1,14 @@
+{
+  "appId": "com.negareh.studio",
+  "appName": "نگاره استودیو",
+  "webDir": "www",
+  "server": {
+    "url": "https://adamsteelinfo33-lgtm.github.io/negareh-studio/",
+    "cleartext": false,
+    "errorPath": "offline.html",
+    "allowNavigation": ["adamsteelinfo33-lgtm.github.io"]
+  },
+  "backgroundColor": "#1c1a18",
+  "android": { "allowMixedContent": false },
+  "ios": { "contentInset": "never", "scrollEnabled": false }
+}
