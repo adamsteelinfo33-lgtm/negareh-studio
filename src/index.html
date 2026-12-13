@@ -156,6 +156,15 @@ dialog::backdrop{background:rgba(15,12,11,.5)}
  #ptitle,.hideS{display:none}
 }
 @media (max-width:520px){header{gap:6px;padding:0 8px}.brand small{display:none}.ib{padding:0 8px}}
+.mygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.myc{display:flex;flex-direction:column;gap:4px;border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--panel2)}
+.myc.on{border-color:var(--acc)}
+.myc .th{aspect-ratio:4/3;border:0;border-radius:8px;padding:0;overflow:hidden;background:var(--board);display:flex;align-items:center;justify-content:center}
+.myc .th img{max-width:100%;max-height:100%;display:block}
+.myc b{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.myc small{color:var(--mute);font-size:11px}
+.myc .row{gap:4px}.myc .tb{padding:4px 8px;font-size:12px}
+.imgs button.on{outline:2px solid var(--acc);outline-offset:1px}
 .hist{display:flex;flex-direction:column;gap:4px;max-height:260px;overflow:auto}.hist button{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);font:inherit;font-size:13px;cursor:pointer;color:inherit}.hist button.on{border-color:var(--acc,#ff4a1c);color:var(--acc,#ff4a1c);font-weight:700}.hist small{opacity:.7}
 </style>
 </head>
@@ -174,6 +183,7 @@ dialog::backdrop{background:rgba(15,12,11,.5)}
   <button class="ib" id="zl" title="جا شدن در صفحه">۱۰۰٪</button>
   <button class="ib" id="bZi" title="بزرگ‌نمایی">+</button>
  </div>
+ <button class="ib" id="bMy" title="طرح‌های من"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="hideS">طرح‌های من</span></button>
  <button class="ib" id="bLang" title="زبان"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3z"/></svg><span id="langLbl">FA</span></button>
  <button class="ib" id="bSize" title="اندازه بوم"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9h16M9 4v16"/></svg><span class="hideS" id="sizeLbl">۱۰۰۰×۱۰۰۰</span></button>
  <button class="ib pri" id="bExport"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>خروجی</button>
@@ -212,6 +222,8 @@ dialog::backdrop{background:rgba(15,12,11,.5)}
    <label class="f">کیفیت JPG<select id="exQ"><option value="0.95">کیفیت بالا</option><option value="0.85" selected>کیفیت متوسط</option><option value="0.7">کم‌حجم</option></select></label>
   </div>
   <label class="chk"><input type="checkbox" id="exTr">پس‌زمینه شفاف (برای لوگو، فقط PNG و SVG)</label>
+  <label class="chk"><input type="checkbox" id="exWm">واترمارک پیش‌نمایش (برای فرستادن نمونه به مشتری پیش از تحویل)</label>
+  <input id="exWmT" placeholder="متن واترمارک، مثلاً نام استودیو" style="height:38px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);padding:0 10px;display:none">
   <p class="hint" id="exInfo"></p>
   <img id="prev" alt="پیش‌نمایش خروجی">
   <p class="hint" id="prevHint" style="display:none">ذخیرهٔ مستقیم در این نما در دسترس نیست. روی تصویر بالا کلیک راست کنید (یا انگشت را نگه دارید) و ذخیره را بزنید.</p>
@@ -224,7 +236,16 @@ dialog::backdrop{background:rgba(15,12,11,.5)}
    <label class="tb" style="cursor:pointer">باز کردن پروژه<input type="file" id="openProj" accept=".json,application/json" hidden></label>
   </div>
  </div>
- <div class="df"><button class="ib pri" id="bDoExport">دانلود</button><button class="ib" data-close>انصراف</button></div>
+ <div class="df"><button class="ib pri" id="bDoExport">دانلود</button><button class="ib" id="bShare" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>اشتراک‌گذاری</button><button class="ib" data-close>انصراف</button></div>
+</dialog>
+
+<dialog id="dMy">
+ <div class="dh"><h2>طرح‌های من</h2><button class="ib" data-close>✕</button></div>
+ <div class="db">
+  <div class="row"><button class="ib pri" id="bMyNew">+ طرح تازه</button></div>
+  <div class="mygrid" id="myList"></div>
+  <p class="hint" id="myInfo"></p>
+ </div>
 </dialog>
 
 <dialog id="dSize">
@@ -266,7 +287,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const isFa=s=>/[؀-ۿ]/.test(s||'');
 const isRTL=s=>/[֐-ࣿ]/.test(s||'');
 const ACC='#ff4a1c';
-const PROPS=['name','isBg','locked','fx','fillMeta','mask','crop','qr','selectable','evented','hasControls','lockMovementX','lockMovementY','lockScalingX','lockScalingY','lockRotation','hoverCursor'];
+const PROPS=['name','isBg','locked','fx','fillMeta','mask','crop','qr','tfx','gz','selectable','evented','hasControls','lockMovementX','lockMovementY','lockScalingX','lockScalingY','lockRotation','hoverCursor'];
 const FONTS_FA=['Vazirmatn','Lalezar','Noto Naskh Arabic','Markazi Text','Amiri','Reem Kufi','El Messiri','Changa','Aref Ruqaa','Rakkas','Noto Kufi Arabic'];
 const FONTS_EN=['Inter','Montserrat','Playfair Display','Bebas Neue','Poppins','Oswald','Pacifico','Archivo Black','DM Serif Display','Space Grotesk'];
 const FONTS_OT=['Noto Sans','Noto Serif','Noto Sans SC','Noto Sans JP','Noto Sans KR','Noto Sans Devanagari','Noto Sans Bengali','Noto Sans Hebrew','Noto Sans Thai'];
@@ -413,6 +434,18 @@ const TPL=[
   T('A',{left:500,top:400,fontFamily:'Montserrat',fontWeight:800,fontSize:220,fill:'#ffffff',width:300}),
   T('آرتا تک',{left:500,top:720,fontFamily:'Vazirmatn',fontWeight:900,fontSize:112,fill:'#141414'}),
   T('راهکارهای هوشمند نرم‌افزاری',{left:500,top:815,fontFamily:'Vazirmatn',fontWeight:400,fontSize:36,fill:'#707070'})]},
+ {n:'پست شب یلدا',k:'اینستاگرام',w:1080,h:1080,bg:{g:['#3a0b22','#12061a'],a:90},b:()=>[
+  ...Array.from({length:22},(_,i)=>C({left:(i*397)%1040+20,top:(i*173)%520+30,radius:2+(i%4)*1.5,fill:'#f2c14e',opacity:.35+(i%3)*.2,name:'ستاره'})),
+  P('M0-70A70 70 0 1 0 0 70A90 90 0 0 1 0-70Z',{left:960,top:340,fill:'#f6e7b4',name:'ماه'}),
+  gfill(C({left:380,top:640,radius:200,name:'انار'}),'#ff4d5e','#8e0c22',0,'radial'),
+  P('M-56 0L-40-64L-14-22L0-78L14-22L40-64L56 0Z',{left:380,top:418,fill:'#8e0c22',name:'تاج انار'}),
+  C({left:300,top:560,radius:46,fill:'#ffffff',opacity:.18,name:'برق انار'}),
+  P('M0 0A170 170 0 0 0 340 0Z',{left:790,top:785,fill:'#2e7d32',name:'پوست هندوانه'}),
+  P('M0 0A152 152 0 0 0 304 0Z',{left:790,top:776,fill:'#f4f1de',name:'سفیدی هندوانه'}),
+  P('M0 0A140 140 0 0 0 280 0Z',{left:790,top:770,fill:'#e63946',name:'هندوانه'}),
+  ...[[740,740],[790,775],[840,740],[700,715],[880,715]].map(q=>C({left:q[0],top:q[1],radius:7,fill:'#1a1a1a',name:'تخمه'})),
+  T('شب یلدا مبارک',{left:540,top:170,fontFamily:'Lalezar',fontSize:118,fill:'#f2c14e',width:900,tfx:{k:'3d',c:'#c4162a',d:7,a:90}}),
+  T('بلندترین شب سال · ۳۰ آذر',{left:540,top:985,fontFamily:'Vazirmatn',fontWeight:700,fontSize:40,fill:'#f6efe4',width:900})]},
  {n:'لوگو تایپوگرافی',k:'لوگو',w:1000,h:1000,bg:'#141414',b:()=>[
   T('نوا',{left:500,top:450,fontFamily:'Lalezar',fontSize:330,fill:'#ffffff',width:800}),
   C({left:668,top:268,radius:30,fill:'#ff4a1c',name:'نقطه'}),
@@ -584,11 +617,11 @@ async function loadTemplate(t,keepSize){
 const serial=()=>JSON.stringify({v:1,w:W,h:H,title:$('#ptitle').value,c:canvas.toJSON(PROPS)});
 function snap(now){
  if(loading)return;clearTimeout(hist.t);
- const go=()=>{const j=serial();if(hist.s[hist.i]===j)return;hist.s=hist.s.slice(0,hist.i+1);hist.ts=hist.ts.slice(0,hist.i+1);hist.s.push(j);hist.ts.push(Date.now());if(hist.s.length>40){hist.s.shift();hist.ts.shift()}hist.i=hist.s.length-1;persist(j);updUndo();if(tab==='layers')renderDrawer()};
+ const go=()=>{const j=serial();if(hist.s[hist.i]===j)return;hist.s=hist.s.slice(0,hist.i+1);hist.ts=hist.ts.slice(0,hist.i+1);hist.s.push(j);hist.ts.push(Date.now());if(hist.s.length>40){hist.s.shift();hist.ts.shift()}hist.i=hist.s.length-1;if(hist.s.length>1)MY.fresh=false;persist(j);updUndo();if(tab==='layers')renderDrawer()};
  now?go():hist.t=setTimeout(go,300);
 }
 let warned=false;
-function persist(j){try{localStorage.setItem('negareh.doc',j)}catch(e){if(!warned){warned=true;toast('پروژه برای ذخیره خودکار بزرگ است؛ از «ذخیره فایل پروژه» استفاده کنید')}}}
+function persist(j){queueMy(j);try{localStorage.setItem('negareh.doc',j)}catch(e){if(!warned){warned=true;toast('پروژه برای ذخیره خودکار بزرگ است؛ از «ذخیره فایل پروژه» استفاده کنید')}}}
 function updUndo(){$('#bUndo').disabled=hist.i<=0;$('#bRedo').disabled=hist.i>=hist.s.length-1}
 function jumpHist(k){if(k<0||k>=hist.s.length||k===hist.i)return;hist.i=k;restore(hist.s[k],()=>{persist(hist.s[k]);updUndo();if(tab==='layers')renderDrawer()})}
 function restore(j,cb){
@@ -815,6 +848,10 @@ function renderDrawer(){
   h=`<h2>پس‌زمینه</h2><h3>رنگ ساده</h3><div class="sw">${SW.map(c=>`<button data-bgc="${c}" style="background:${c}" title="${c}"></button>`).join('')}</div>
   <div class="row" style="margin-top:8px"><label class="f" style="flex:1">رنگ دلخواه<input type="color" id="bgPick" value="${b&&typeof b.fill==='string'?hex(b.fill):'#ffffff'}"></label></div>
   <h3>گرادیان</h3><div class="sw">${GR.map((g,i)=>`<button data-bgg="${i}" style="background:linear-gradient(${g[2]+90}deg,${g[0]},${g[1]})"></button>`).join('')}</div>
+  <h3>نقش‌های ایرانی</h3><p class="hint" style="margin:0">نقش‌های هندسی ساخت داخلی؛ روی هر نقش بزنید تا پس‌زمینه شود.</p><div class="imgs" id="gzList"></div>
+  <div class="chips" style="margin-top:8px">${GZP.map((g,i)=>`<button class="chip" data-gzp="${i}">${g[0]}</button>`).join('')}<button class="chip" data-gzp="b">رنگ‌های برند</button></div>
+  <div class="g3" style="margin-top:8px"><label class="f">زمینه<input type="color" id="gz0" value="${hex(gz.c[0])}"></label><label class="f">نقش<input type="color" id="gz1" value="${hex(gz.c[1])}"></label><label class="f">تأکید<input type="color" id="gz2" value="${hex(gz.c[2])}"></label></div>
+  <div class="rg"><span>اندازه نقش</span><input type="range" id="gzS" min="40" max="400" step="10" value="${gz.s}"><output>${fa(gz.s)}</output></div>
   <h3>تصویر پس‌زمینه</h3><label class="drop"><input type="file" id="bgFile" accept="image/*"><b>انتخاب تصویر</b><br><span class="hint">کل صفحه را می‌پوشاند و پشت همه لایه‌ها قرار می‌گیرد</span></label>`;
  }
  if(tab==='layers'){
@@ -842,6 +879,7 @@ function renderDrawer(){
  d.innerHTML=h;
  if(tab==='tpl')TPL.forEach((t,i)=>tplThumb(t).then(u=>{const im=d.querySelector(`[data-ti="${i}"]`);if(im)im.src=u}));
  if(tab==='img')renderTextures();
+ if(tab==='bg')gzThumbs();
 }
 const EYE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const EYEX='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7c1.8 0 3.4-.5 4.8-1.3"/></svg>';
@@ -888,7 +926,7 @@ function renderProps(){
   h=`<div class="sec"><b>صفحه</b><div class="g2">${nm('pw','عرض',W,'min=50 max=6000')}${nm('ph','ارتفاع',H,'min=50 max=6000')}</div><button class="tb" data-a="size" style="width:100%;margin-top:8px">اندازه‌های آماده و تغییر اندازه هوشمند</button></div>
   <div class="sec"><b>رنگ پس‌زمینه</b>${fillBlock(fm,'bg')}</div>
   <div class="sec"><label class="chk"><input type="checkbox" data-k="grid"${showGrid?' checked':''}>نمایش شبکه راهنما</label><p class="hint">خطوط راهنمای وسط صفحه هنگام جابه‌جایی خودکار ظاهر می‌شوند.</p></div>
-  <div class="sec"><b>میانبرها</b><p class="hint" style="line-height:2">Ctrl+Z واگرد · Ctrl+Y ازنو · Ctrl+D تکثیر · Ctrl+C/V کپی و چسباندن · Ctrl+G گروه · Delete حذف · کلیدهای جهت برای جابه‌جایی (با Shift ده پیکسل) · Ctrl+چرخ ماوس برای بزرگ‌نمایی</p></div>`;
+  <div class="sec"><b>میانبرها</b><p class="hint" style="line-height:2">Ctrl+Z واگرد · Ctrl+Y ازنو · Ctrl+D تکثیر · Ctrl+C/V کپی و چسباندن · Ctrl+G گروه · Delete حذف · کلیدهای جهت برای جابه‌جایی (با Shift ده پیکسل) · Ctrl+چرخ ماوس برای بزرگ‌نمایی</p><p class="hint">روی گوشی: با دو انگشت بزرگ‌نمایی و جابه‌جا کنید.</p></div>`;
   p.innerHTML=h;return;
  }
  const b=o.getBoundingRect(true,true);
@@ -911,6 +949,13 @@ function renderProps(){
   <div class="row" style="margin-top:6px">${bt('it','ایتالیک',o.fontStyle==='italic')}${bt('ul','زیرخط',o.underline)}${bt('hl','هایلایت',!!o.textBackgroundColor)}</div>
   ${rg('lh','فاصله خطوط',o.lineHeight,.6,3,.05)}${fa_?'<p class="hint">فاصله حروف برای فارسی غیرفعال است تا اتصال حروف حفظ شود.</p>':rg('cs','فاصله حروف',o.charSpacing||0,-100,800,10)}
   ${o.textBackgroundColor?`<div class="g2" style="margin-top:6px">${cl('hlc','رنگ هایلایت',hex(o.textBackgroundColor))}</div>`:''}</div>`;
+  const tf=o.tfx||{};
+  h+=`<div class="sec"><b>سبک متن</b><div class="chips">${TFX.map(x=>`<button class="chip${(tf.k||'')===x[0]?' on':''}" data-a="tfx-${x[0]}">${x[1]}</button>`).join('')}</div>
+  ${tf.k?`<div class="g2" style="margin-top:6px">${cl('txc','رنگ سبک',hex(tf.c||'#1a1a1a'))}${tf.k==='double'?cl('txc2','رنگ دوم',hex(tf.c2||'#ffffff')):'<span></span>'}</div>
+  ${rg('txd',tf.k==='hollow'?'ضخامت خط':tf.k==='sticker'||tf.k==='double'?'ضخامت دورخط':'عمق',tf.d??8,1,tf.k==='hollow'?10:30,.5)}
+  ${['3d','long','retro'].includes(tf.k)?rg('txa','جهت',tf.a??45,0,345,15):''}<p class="hint">این سبک‌ها در PNG، JPG و PDF کامل‌اند؛ در خروجی SVG متن ساده می‌شود.</p>`:''}</div>
+  <div class="sec"><b>اعداد و تاریخ فارسی</b><div class="g2">${bt('num-fa','۱۲۳ فارسی')}${bt('num-en','123 لاتین')}${bt('num-sep','جداکننده هزارگان')}${bt('num-toman','افزودن تومان')}</div>
+  <button class="tb" data-a="num-date" style="width:100%;margin-top:6px">افزودن تاریخ امروز (شمسی)</button></div>`;
  }
  if(!isImg&&!isGrp){
   const fm=fillVal(o);h+=`<div class="sec"><b>${o.type==='line'?'رنگ خط':'رنگ پر'}</b>${o.type==='line'?`<div class="g2">${cl('stroke','رنگ',hex(o.stroke||'#000'))}</div>`:fillBlock(fm,'o')}</div>`;
@@ -957,6 +1002,7 @@ function onPropInput(e){
  if(k.startsWith('bg-')){const b=bgObj();if(!b)return;const fm=fillVal(b);fm[k.slice(3)]=v;setFill(b,fm);snap();return}
  if(!o)return;
  if(k.startsWith('o-')){const fm=fillVal(o);fm[k.slice(2)]=v;setFill(o,fm);snap();return}
+ if(/^tx[cda]2?$/.test(k)&&o.tfx){o.tfx=Object.assign({},o.tfx,{[{txc:'c',txc2:'c2',txd:'d',txa:'a'}[k]]:v});o.dirty=true;canvas.requestRenderAll();snap();return}
  const b=o.getBoundingRect(true,true);
  switch(k){
   case'x':if(!isNaN(v))o.set('left',o.left+v-b.left);break;
@@ -1001,6 +1047,8 @@ function onPropClick(e){
  if(a.startsWith('eff-')){(o.fx||(o.fx={})).effect=a.slice(4);applyFx(o);renderProps();return}
  if(a.startsWith('pre-')){(o.fx||(o.fx={})).preset=a.slice(4);applyFx(o);renderProps();return}
  if(a.startsWith('mask-')){applyMask(o,a.slice(5));snap();renderProps();return}
+ if(a.startsWith('tfx-')){setTfx(o,a.slice(4));return}
+ if(a.startsWith('num-')){numTool(o,a.slice(4));return}
  const M={dup,del,group,ungroup,lock:()=>lockToggle(o),flipX:()=>{flip('flipX');renderProps()},flipY:()=>{flip('flipY');renderProps()},
   it:()=>{o.set('fontStyle',o.fontStyle==='italic'?'normal':'italic');ensureFonts([o]);snap();renderProps()},
   ul:()=>{o.set('underline',!o.underline);canvas.requestRenderAll();snap();renderProps()},
@@ -1031,20 +1079,29 @@ function withExportState(fn,transparent){
  canvas.setViewportTransform([1,0,0,1,0,0]);canvas.setDimensions({width:W,height:H});
  try{return fn()}finally{if(bg)bg.visible=true;showGrid=grid;applyZoom(z);if(sel)canvas.setActiveObject(sel);canvas.requestRenderAll()}
 }
-async function doExport(){
+function buildExport(){
  const f=document.querySelector('[name=fmt]:checked').value,sc=+$('#exScale').value,tr=$('#exTr').checked&&(f==='png'||f==='svg'),q=+$('#exQ').value;
  const name=($('#exName').value||'design').replace(/[\\/:*?"<>|]+/g,'-')+'.'+f;
+ const wm=$('#exWm').checked?wmLayer(($('#exWmT').value||'').trim()||L('پیش‌نمایش')+' · PREVIEW'):null;
+ const run=fn=>withExportState(()=>{if(wm)canvas.add(wm);try{return fn()}finally{if(wm)canvas.remove(wm)}},tr);
  let data,preview=null;
- if(f==='svg'){data=withExportState(()=>canvas.toSVG({width:W,height:H,viewBox:{x:0,y:0,width:W,height:H}}),tr);preview='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(data)}
+ if(f==='svg'){data=run(()=>canvas.toSVG({width:W,height:H,viewBox:{x:0,y:0,width:W,height:H}}));preview='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(data)}
  else{
-  const url=withExportState(()=>canvas.toDataURL({format:f==='jpg'?'jpeg':'png',quality:q,multiplier:sc}),tr);preview=url;
+  const url=run(()=>canvas.toDataURL({format:f==='jpg'?'jpeg':'png',quality:q,multiplier:sc}));preview=url;
   if(f==='pdf'){
-   if(!window.jspdf){toast('کتابخانه PDF بارگذاری نشد');return}
+   if(!window.jspdf){toast('کتابخانه PDF بارگذاری نشد');return null}
    const pdf=new window.jspdf.jsPDF({orientation:W>H?'landscape':'portrait',unit:'px',format:[W,H],hotfixes:['px_scaling'],compress:true});
    pdf.addImage(url,'PNG',0,0,W,H,undefined,'FAST');data=pdf.output('arraybuffer');
   } else data=dataURLtoBlob(url);
  }
- await deliver(name,data,preview,f==='pdf');
+ return{name,data,preview,isPdf:f==='pdf',mime:{png:'image/png',jpg:'image/jpeg',svg:'image/svg+xml',pdf:'application/pdf'}[f]};
+}
+async function doExport(){const r=buildExport();if(r)await deliver(r.name,r.data,r.preview,r.isPdf)}
+async function shareExport(){
+ const r=buildExport();if(!r)return;
+ const file=new File([r.data instanceof Blob?r.data:new Blob([r.data],{type:r.mime})],r.name,{type:r.mime});
+ if(!(navigator.canShare&&navigator.canShare({files:[file]}))){toast('اشتراک‌گذاری فایل در این دستگاه پشتیبانی نمی‌شود؛ از دانلود استفاده کنید');return}
+ try{await navigator.share({files:[file],title:r.name})}catch(e){if(!e||e.name!=='AbortError')toast('اشتراک‌گذاری انجام نشد؛ از دانلود استفاده کنید')}
 }
 async function deliver(name,data,preview,isPdf){
  if(DL){
@@ -1208,7 +1265,7 @@ canvas.on('path:created',e=>{e.path.set({name:'طراحی آزاد'});snap();ref
 ['selection:created','selection:updated','selection:cleared'].forEach(ev=>canvas.on(ev,()=>{renderProps();if(tab==='layers')renderDrawer()}));
 canvas.freeDrawingBrush.color='#ff4a1c';canvas.freeDrawingBrush.width=10;
 
-function refresh(){renderProps();if(tab==='layers'||tab==='bg')renderDrawer()}
+function refresh(){renderProps();if(tab==='layers'||(tab==='bg'&&!/^gz/.test(document.activeElement&&document.activeElement.id||'')))renderDrawer()}
 
 /* ---------- drawer events ---------- */
 function setTab(t){
@@ -1224,8 +1281,8 @@ const dr=$('#drawer');
 dr.addEventListener('click',e=>{
  const q=s=>e.target.closest(s);let b;
  if(b=q('[data-c]')){$$('#tcats .chip').forEach(c=>c.classList.toggle('on',c===b));const c=b.dataset.c;$$('.tpl button').forEach(x=>x.style.display=(c==='همه'||x.dataset.k===c)?'':'none');return}
- if(b=q('[data-tpl]')){loadTemplate(TPL[+b.dataset.tpl]);if(innerWidth<900)closeSheets();return}
- if(b=q('[data-blank]')){const[w,h]=b.dataset.blank.split('x').map(Number);loadTemplate({n:'طرح بدون عنوان',w,h,bg:'#ffffff',b:()=>[]});if(innerWidth<900)closeSheets();return}
+ if(b=q('[data-tpl]')){beginNew();loadTemplate(TPL[+b.dataset.tpl]);if(innerWidth<900)closeSheets();return}
+ if(b=q('[data-blank]')){const[w,h]=b.dataset.blank.split('x').map(Number);beginNew();loadTemplate({n:'طرح بدون عنوان',w,h,bg:'#ffffff',b:()=>[]});if(innerWidth<900)closeSheets();return}
  if(b=q('[data-tx]')){addText(TEXTS[+b.dataset.tx]);return}
  if(b=q('[data-cb]')){const c=Object.assign({},COMBOS[+b.dataset.cb]);delete c.css;if(c.glitch){addGlitch(c);return}if(c.shadow){const s=Math.max(W,H)/1000;c.shadow=new fabric.Shadow({color:'#ff4a1c',blur:30*s,offsetX:0,offsetY:0})}addText(c);return}
  if(b=q('[data-sh]')){const o=SHAPES[+b.dataset.sh][2]();const s=Math.max(W,H)/1000;o.set({left:W/2,top:H/2,scaleX:(o.scaleX||1)*s,scaleY:(o.scaleY||1)*s});place(o);return}
@@ -1235,6 +1292,8 @@ dr.addEventListener('click',e=>{
  if(b=q('[data-ic]')){const n=b.dataset.ic,s=Math.max(W,H)/1000;place(P(ICONS[n],{left:W/2,top:H/2,scaleX:10*s,scaleY:10*s,fillRule:'evenodd',name:n}));return}
  if(b=q('[data-up]')){const u=uploads[+b.dataset.up];addImageURL(u.url,{name:u.name});return}
  if(b=q('[data-tex]')){const t=texCache[+b.dataset.tex];addImageURL(t[1],{name:t[0]});return}
+ if(b=q('[data-gz]')){gz.k=b.dataset.gz;$$('#gzList button').forEach(x=>x.classList.toggle('on',x===b));gzApply();return}
+ if(b=q('[data-gzp]')){const v=b.dataset.gzp;gz.c=(v==='b'?[brand.colors[3]||'#f6efe4',brand.colors[1]||'#1a1a1a',brand.colors[0]||'#ff4a1c']:GZP[+v][1]).map(hex);[0,1,2].forEach(i=>{const el=$('#gz'+i);if(el)el.value=gz.c[i]});gzLive();return}
  if(b=q('[data-bgc]')){const g=bgObj();if(g){setFill(g,{type:'solid',c1:b.dataset.bgc});snap();renderProps()}return}
  if(b=q('[data-bgg]')){const g=bgObj(),d=GR[+b.dataset.bgg];if(g){setFill(g,{type:'linear',c1:d[0],c2:d[1],ang:d[2]});snap();renderProps()}return}
  if(b=q('[data-sel]')){const o=canvas.item(+b.dataset.sel);if(o&&o.selectable!==false){canvas.setActiveObject(o);canvas.requestRenderAll()}return}
@@ -1261,7 +1320,7 @@ dr.addEventListener('change',e=>{
  if(t.id==='bBody'){brand.body=t.value;saveBrand();renderDrawer()}
  if(t.id==='brC')canvas.freeDrawingBrush.color=t.value;
 });
-dr.addEventListener('input',e=>{if(e.target.id==='brW')canvas.freeDrawingBrush.width=+e.target.value;if(e.target.id==='aiB')aiBrief=e.target.value});
+dr.addEventListener('input',e=>{const gi=/^gz([012S])$/.exec(e.target.id);if(gi){if(gi[1]==='S'){gz.s=+e.target.value;e.target.nextElementSibling.textContent=fa(gz.s)}else gz.c[+gi[1]]=e.target.value;gzLive()}if(e.target.id==='brW')canvas.freeDrawingBrush.width=+e.target.value;if(e.target.id==='aiB')aiBrief=e.target.value});
 dr.addEventListener('dblclick',e=>{
  const n=e.target.closest('[data-sel]');if(!n)return;const o=canvas.item(+n.dataset.sel),inp=document.createElement('input');inp.value=o.name||typeName(o);n.replaceWith(inp);inp.focus();inp.select();
  const done=()=>{o.name=inp.value.trim()||typeName(o);snap();renderDrawer();renderProps()};inp.addEventListener('blur',done);inp.addEventListener('keydown',k=>{if(k.key==='Enter')inp.blur();if(k.key==='Escape'){inp.value=o.name;inp.blur()}});
@@ -1285,14 +1344,14 @@ $('#bUndo').onclick=undo;$('#bRedo').onclick=redo;
 $('#bZi').onclick=()=>applyZoom(Z*1.2);$('#bZo').onclick=()=>applyZoom(Z/1.2);$('#zl').onclick=fit;
 $('#bSize').onclick=openSize;
 $('#bExport').onclick=()=>{$('#exName').value=($('#ptitle').value||'design').trim();$('#prev').style.display='none';$('#prevHint').style.display='none';exportInfo();$('#dExport').showModal()};
-$('#bDoExport').onclick=doExport;
+$('#bDoExport').onclick=doExport;$('#bShare').onclick=shareExport;if(navigator.canShare)$('#bShare').style.display='';$('#exWm').onchange=e=>{$('#exWmT').style.display=e.target.checked?'':'none'};
 $$('[name=fmt]').forEach(r=>r.onchange=exportInfo);$('#exScale').onchange=exportInfo;
 $$('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 $('#sizeList').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;const[w,h]=b.dataset.s.split('x');$('#sw').value=w;$('#sh').value=h;$$('#sizeList button').forEach(x=>x.classList.toggle('on',x===b))});
 $('#bDoSize').onclick=()=>{resizeDoc(+$('#sw').value,+$('#sh').value,$('#sFit').checked);$('#dSize').close()};
 $('#ptitle').addEventListener('change',()=>snap());
 $('#bSaveProj').onclick=async()=>{const j=serial(),n=($('#ptitle').value||'project').trim()+'.negareh.json';if(DL){try{await DL.save({filename:n,data:j});toast('پروژه ذخیره شد');return}catch(e){if(e&&e.code==='declined')return}}toast('ذخیره فایل در این نما ممکن نیست؛ پروژه به‌صورت خودکار در مرورگر ذخیره می‌شود')};
-$('#openProj').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>restore(t,()=>{snap(true);$('#dExport').close();toast('پروژه باز شد')}));e.target.value=''};
+$('#openProj').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{beginNew();restore(t,()=>{snap(true);$('#dExport').close();toast('پروژه باز شد')})});e.target.value=''};
 
 /* ---------- keyboard, paste, drop, wheel ---------- */
 document.addEventListener('keydown',e=>{
@@ -1335,6 +1394,201 @@ function addGlitch(c){
  const a=T(txt,Object.assign({},o,{fill:'#00f0ff',left:-6*s,top:0,opacity:.9})),b=T(txt,Object.assign({},o,{fill:'#ff2e63',left:6*s,top:3*s,opacity:.9})),m=T(txt,Object.assign({},o,{fill:c.fill,left:0,top:0}));
  const g=new fabric.Group([a,b,m],Object.assign({},base,{left:W/2,top:H/2,name:L('گلیچ')}));
  place(g);ensureFonts([a,b,m]).then(()=>{g.addWithUpdate();canvas.requestRenderAll()});
+}
+
+/* ---------- v6: my designs gallery (IndexedDB, many projects) ---------- */
+const MY={db:null,cur:null,fresh:false,t:0,pending:null,asked:false};
+function idb(){
+ if(MY.db)return MY.db;
+ MY.db=new Promise((ok,no)=>{try{const r=indexedDB.open('negareh',1);r.onupgradeneeded=()=>r.result.createObjectStore('docs',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}});
+ MY.db.catch(()=>{});return MY.db;
+}
+async function idbDo(mode,fn){const db=await idb();return new Promise((ok,no)=>{const tx=db.transaction('docs',mode),r=fn(tx.objectStore('docs'));tx.oncomplete=()=>ok(r&&r.result);tx.onerror=tx.onabort=()=>no(tx.error)})}
+const myAll=()=>idbDo('readonly',s=>s.getAll()),myGet=id=>idbDo('readonly',s=>s.get(id)),myPut=rec=>idbDo('readwrite',s=>s.put(rec)),myDel=id=>idbDo('readwrite',s=>s.delete(id));
+const newId=()=>'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function setCur(id){MY.cur=id;try{localStorage.setItem('negareh.cur',id)}catch(e){}}
+function thumbNow(){try{return canvas.toDataURL({format:'jpeg',quality:.7,multiplier:Math.min(1,320/(Math.max(W,H)*Z))})}catch(e){return''}}
+function queueMy(j){if(!MY.cur)setCur(newId());MY.pending={id:MY.cur,j};clearTimeout(MY.t);MY.t=setTimeout(flushMy,1200)}
+function flushMy(){
+ clearTimeout(MY.t);const p=MY.pending;if(!p)return Promise.resolve();MY.pending=null;
+ let d={};try{d=JSON.parse(p.j)}catch(e){}
+ const thumb=p.id===MY.cur?thumbNow():'';
+ return myGet(p.id).then(old=>myPut({id:p.id,title:d.title||(old&&old.title)||'طرح بدون عنوان',w:d.w,h:d.h,json:p.j,thumb:thumb||(old&&old.thumb)||'',created:(old&&old.created)||Date.now(),ts:Date.now()})).then(()=>{
+  if(!MY.asked&&navigator.storage&&navigator.storage.persist){MY.asked=true;navigator.storage.persist().catch(()=>{})}
+ }).catch(()=>{});
+}
+function resetHist(){clearTimeout(hist.t);hist.s=[];hist.ts=[];hist.i=-1}
+/* before a template, a blank page or a project file replaces the board: keep the current design in the gallery and start a new one */
+function beginNew(){if(!MY.fresh){flushMy();setCur(newId())}MY.fresh=true;resetHist()}
+addEventListener('pagehide',()=>flushMy());
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushMy()});
+let myArm=null;
+async function openMy(){
+ const box=$('#myList'),info=$('#myInfo');
+ $('#dMy').open||$('#dMy').showModal();
+ await flushMy();
+ let list=[];
+ try{list=(await myAll()).sort((a,b)=>b.ts-a.ts)}catch(e){box.innerHTML='';info.textContent=L('گالری طرح‌ها در این نما در دسترس نیست؛ از «ذخیره فایل پروژه» استفاده کنید.');return}
+ box.innerHTML=list.length?list.map(r=>{const on=r.id===MY.cur;return`<div class="myc${on?' on':''}"><button class="th" data-myo="${esc(r.id)}" title="باز کردن">${r.thumb?`<img src="${r.thumb}" alt="">`:''}</button>
+  <b dir="auto" data-noi18n>${esc(r.title||'')}</b><small>${new Date(r.ts).toLocaleDateString(LOC,{day:'numeric',month:'short'})} · ${fa(r.w||0)}×${fa(r.h||0)}</small>
+  <div class="row">${on?'<span class="hint" style="margin:0">در حال ویرایش</span>':''}<button class="tb" data-myd="${esc(r.id)}">کپی</button>${on?'':`<button class="tb dang" data-myx="${esc(r.id)}">${myArm===r.id?'مطمئنید؟ حذف':'حذف'}</button>`}</div></div>`}).join('')
+  :'<p class="empty">هنوز طرحی ذخیره نشده است.</p>';
+ info.textContent='';
+ if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(s=>{if(s&&s.usage!=null)info.textContent=L('فضای استفاده‌شده')+': '+fa(Math.round(s.usage/1048576*10)/10)+' MB · '+L('طرح‌ها فقط در همین مرورگر یا دستگاه نگه داشته می‌شوند.')}).catch(()=>{});
+}
+$('#myList').addEventListener('click',async e=>{
+ const q=s=>e.target.closest(s);let b;
+ if(b=q('[data-myo]')){const id=b.dataset.myo;if(id===MY.cur){$('#dMy').close();return}
+  await flushMy();const r=await myGet(id).catch(()=>null);if(!r){toast('طرح پیدا نشد');return}
+  resetHist();setCur(id);MY.fresh=false;restore(r.json,()=>{snap(true);toast('طرح باز شد')});$('#dMy').close();if(innerWidth<900)closeSheets();return}
+ if(b=q('[data-myd]')){const r=await myGet(b.dataset.myd).catch(()=>null);if(!r)return;let j=r.json;try{const d=JSON.parse(j);d.title=(d.title||'')+' '+L('(کپی)');j=JSON.stringify(d)}catch(e){}
+  await myPut(Object.assign({},r,{id:newId(),title:(r.title||'')+' '+L('(کپی)'),json:j,created:Date.now(),ts:Date.now()})).catch(()=>{});toast('کپی ساخته شد');openMy();return}
+ if(b=q('[data-myx]')){const id=b.dataset.myx;if(myArm!==id){myArm=id;openMy();return}myArm=null;await myDel(id).catch(()=>{});toast('طرح حذف شد');openMy();return}
+});
+$('#bMy').onclick=()=>{myArm=null;openMy()};
+$('#bMyNew').onclick=()=>{beginNew();loadTemplate({n:'طرح بدون عنوان',w:W,h:H,bg:'#ffffff',b:()=>[]});$('#dMy').close();if(innerWidth<900)closeSheets()};
+
+/* ---------- v6: Persian numbers, prices and Jalali date ---------- */
+const toFaD=s=>s.replace(/[0-9٠-٩]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d.charCodeAt(0)%16]);
+const toEnD=s=>s.replace(/[۰-۹٠-٩]/g,d=>String(d.charCodeAt(0)%16));
+const groupD=s=>s.replace(/[0-9۰-۹٠-٩]{4,}/g,run=>run.replace(/\B(?=(.{3})+$)/g,/[۰-۹٠-٩]/.test(run)?'٬':','));
+function jalaliToday(){try{return new Intl.DateTimeFormat('fa-IR-u-ca-persian-nu-arabext',{day:'numeric',month:'long',year:'numeric'}).format(new Date())}catch(e){return new Date().toLocaleDateString('fa-IR')}}
+function numTool(o,k){
+ if(k==='date'){addText({text:jalaliToday(),fontFamily:'Vazirmatn',fontWeight:700,fontSize:56});return}
+ if(!o||o.type!=='textbox')return;
+ let t=o.text;
+ if(k==='fa')t=toFaD(t);else if(k==='en')t=toEnD(t);else if(k==='sep')t=groupD(t);
+ else if(k==='toman'){if(!/تومان|ریال/.test(t))t=t.replace(/\s+$/,'')+' تومان'}
+ if(t===o.text){toast('عددی برای تغییر پیدا نشد');return}
+ o.set({text:t,direction:isRTL(t)?'rtl':o.direction});canvas.requestRenderAll();snap();renderProps();
+}
+
+/* ---------- v6: layered text styles (3D, long shadow, sticker, double outline, retro, hollow) ----------
+   drawn by repeating Fabric's own text renderer, so Persian letters stay joined and the text stays editable */
+const TFX=[['','بدون'],['3d','سه‌بعدی'],['long','سایه بلند'],['sticker','برچسبی'],['double','دورخط دوتایی'],['retro','رترو'],['hollow','توخالی']];
+function darker(c,k=.45){try{const s=new fabric.Color(c).getSource();return'#'+new fabric.Color(`rgb(${s.slice(0,3).map(v=>Math.round(v*(1-k))).join(',')})`).toHex().toLowerCase()}catch(e){return'#1a1a1a'}}
+const _rtx=fabric.Text.prototype._renderText;
+fabric.Text.prototype._renderText=function(ctx){
+ const t=this.tfx;if(!t||!t.k||this._inTfx)return _rtx.call(this,ctx);
+ const sv={fill:this.fill,stroke:this.stroke,strokeWidth:this.strokeWidth,paintFirst:this.paintFirst,strokeLineJoin:this.strokeLineJoin};
+ const D=Math.max(.5,(t.d??8)/100*this.fontSize),an=(t.a??45)*Math.PI/180,ux=Math.cos(an),uy=Math.sin(an),c=t.c||'#1a1a1a';
+ const lay=(dx,dy,fill,stroke,w,shadow)=>{ctx.save();if(!shadow)ctx.shadowColor='rgba(0,0,0,0)';ctx.translate(dx,dy);this.fill=fill;this.stroke=stroke;this.strokeWidth=w;this.paintFirst='stroke';this.strokeLineJoin='round';_rtx.call(this,ctx);ctx.restore()};
+ this._inTfx=true;
+ try{
+  if(t.k==='hollow'){lay(0,0,'rgba(0,0,0,0)',c,Math.max(1,D),true);return}
+  if(t.k==='3d'||t.k==='long'){const L_=t.k==='long'?D*4:D,n=Math.min(120,Math.max(2,Math.ceil(L_/(t.k==='long'?2:1))));for(let i=n;i>=1;i--){const k=i/n*L_;lay(ux*k,uy*k,c,sv.stroke&&sv.strokeWidth?c:null,sv.strokeWidth||0,i===n)}}
+  else if(t.k==='sticker')lay(0,0,c,c,D*2,true);
+  else if(t.k==='double'){lay(0,0,c,c,D*2.4,true);lay(0,0,t.c2||'#ffffff',t.c2||'#ffffff',D*1.2,false)}
+  else if(t.k==='retro')lay(ux*D,uy*D,c,sv.stroke&&sv.strokeWidth?c:null,sv.strokeWidth||0,true);
+ }finally{Object.assign(this,sv);this._inTfx=false}
+ ctx.save();ctx.shadowColor='rgba(0,0,0,0)';_rtx.call(this,ctx);ctx.restore();
+};
+const _sct=fabric.Text.prototype.shouldCache;
+fabric.Text.prototype.shouldCache=function(){if(this.tfx&&this.tfx.k){this.ownCaching=false;return false}return _sct.call(this)};
+function setTfx(o,k){
+ if(!o||o.type!=='textbox')return;
+ const f=typeof o.fill==='string'?o.fill:'#ff4a1c';
+ const D={'3d':{c:darker(f),d:8,a:45},long:{c:darker(f,.7),d:10,a:45},sticker:{c:'#ffffff',d:10},double:{c:'#1a1a1a',c2:'#ffffff',d:8},retro:{c:brand.colors.find(x=>hex(x)!==hex(f))||'#ff4a1c',d:6,a:45},hollow:{c:f,d:2.5}};
+ o.tfx=k?Object.assign({k},D[k]):null;o.dirty=true;canvas.requestRenderAll();snap();renderProps();
+}
+
+/* ---------- v6: Persian geometric patterns (procedural, original drawings) ---------- */
+const GZ=[['khatam','خاتم'],['hex','ستاره شش‌پر'],['shamse','شمسه'],['boteh','بته‌جقه'],['gol','گل هندسی'],['kashi','کاشی ستاره و چلیپا']];
+const GZP=[['فیروزه‌ای',['#0e5e6f','#f6efe4','#d9a441']],['لاجوردی',['#1b2a6b','#f2e8d5','#c8a15a']],['خاکی',['#e9dccb','#7a4a2a','#1f5e5b']],['یلدا',['#2a0d1a','#f2c14e','#c4162a']]];
+const gz={k:'khatam',c:GZP[0][1].slice(),s:140};
+function gzDraw(x,w,h,s,k,c){
+ x.fillStyle=c[0];x.fillRect(0,0,w,h);x.lineJoin='round';x.lineCap='round';
+ const lw=Math.max(1,s*.03),TAU=Math.PI*2;
+ const poly=pts=>{x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath()};
+ const stp=(cx,cy,n,ro,ri,rot=-Math.PI/2)=>Array.from({length:n*2},(_,i)=>{const r=i%2?ri:ro,a=rot+i*Math.PI/n;return[cx+r*Math.cos(a),cy+r*Math.sin(a)]});
+ const grid=(sx,sy,fn,stagger)=>{for(let j=-1;j<=h/sy+1;j++)for(let i=-1;i<=w/sx+1;i++)fn(i*sx+(stagger&&j%2?sx/2:0),j*sy,i,j)};
+ if(k==='khatam'||k==='kashi'){
+  grid(s,s,(cx,cy)=>{
+   poly(stp(cx,cy,8,s*.46,s*.46*.765,-Math.PI/8));x.fillStyle=c[1];x.fill();
+   poly(stp(cx,cy,8,s*.34,s*.34*.765,-Math.PI/8));x.fillStyle=k==='kashi'?c[2]:c[0];x.fill();
+   poly(stp(cx,cy,8,s*.16,s*.16*.765,-Math.PI/8));x.fillStyle=k==='kashi'?c[1]:c[2];x.fill();
+   poly(stp(cx+s/2,cy+s/2,4,s*.2,s*.07,0));x.fillStyle=k==='kashi'?c[1]:c[2];x.fill();
+  });
+  if(k==='kashi'){x.strokeStyle=c[1];x.lineWidth=lw;grid(s,s,(cx,cy)=>{x.beginPath();x.moveTo(cx+s*.46,cy);x.lineTo(cx+s*.54,cy);x.moveTo(cx,cy+s*.46);x.lineTo(cx,cy+s*.54);x.stroke()})}
+ }
+ if(k==='hex'){
+  const sy=s*Math.sqrt(3)/2;x.strokeStyle=c[1];x.globalAlpha=.35;x.lineWidth=lw;
+  grid(s,sy,(cx,cy)=>{x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+s,cy);x.moveTo(cx,cy);x.lineTo(cx+s/2,cy+sy);x.moveTo(cx,cy);x.lineTo(cx-s/2,cy+sy);x.stroke()},true);
+  x.globalAlpha=1;
+  grid(s,sy,(cx,cy)=>{poly(stp(cx,cy,6,s*.36,s*.36/Math.sqrt(3)));x.fillStyle=c[1];x.fill();poly(stp(cx,cy,6,s*.15,s*.15/Math.sqrt(3)));x.fillStyle=c[2];x.fill()},true);
+ }
+ if(k==='shamse'){
+  grid(s,s,(cx,cy)=>{
+   x.fillStyle=c[1];for(let i=0;i<12;i++){x.save();x.translate(cx,cy);x.rotate(i*TAU/12);x.beginPath();x.ellipse(0,-s*.24,s*.06,s*.15,0,0,TAU);x.fill();x.restore()}
+   x.fillStyle=c[2];x.beginPath();x.arc(cx,cy,s*.1,0,TAU);x.fill();
+   poly(stp(cx+s/2,cy+s/2,4,s*.12,s*.04,0));x.fill();
+  });
+ }
+ if(k==='boteh'){
+  const u=s*.36;
+  grid(s,s*.9,(cx,cy,i,j)=>{
+   x.save();x.translate(cx,cy);if(j%2)x.scale(-1,1);x.rotate(-.35);
+   x.beginPath();x.moveTo(0,u);x.bezierCurveTo(-u*1.05,u,-u*.95,-u*.25,0,-u*.35);x.bezierCurveTo(u*.45,-u*.42,u*.55,-u*.85,u*.15,-u*1.15);x.bezierCurveTo(u*1.05,-u*.75,u*.95,u,0,u);x.closePath();
+   x.fillStyle=c[1];x.fill();x.strokeStyle=c[2];x.lineWidth=lw;x.stroke();
+   x.fillStyle=c[2];x.beginPath();x.arc(-u*.02,u*.4,u*.3,0,TAU);x.fill();x.fillStyle=c[0];x.beginPath();x.arc(-u*.02,u*.4,u*.14,0,TAU);x.fill();
+   x.restore();
+  },true);
+ }
+ if(k==='gol'){
+  const r=s/2,sy=r*Math.sqrt(3);x.strokeStyle=c[1];x.lineWidth=lw*1.3;
+  grid(r*2,sy,(cx,cy)=>{x.beginPath();x.arc(cx,cy,r,0,TAU);x.stroke();x.beginPath();x.arc(cx+r,cy,r,0,TAU);x.stroke()},true);
+  x.fillStyle=c[2];grid(r*2,sy,(cx,cy)=>{x.beginPath();x.arc(cx,cy,lw*2,0,TAU);x.fill()},true);
+ }
+}
+function gzThumbs(){
+ const box=$('#gzList');if(!box)return;
+ box.innerHTML=GZ.map(g=>{const cv=document.createElement('canvas');cv.width=cv.height=150;gzDraw(cv.getContext('2d'),150,150,70,g[0],gz.c);return`<button data-gz="${g[0]}" title="${g[1]}" class="${g[0]===gz.k?'on':''}"><img src="${cv.toDataURL('image/png')}" alt="${g[1]}"></button>`}).join('');
+}
+function gzApply(){
+ const sc=Math.min(1,2400/Math.max(W,H)),cw=Math.round(W*sc),ch=Math.round(H*sc),cv=document.createElement('canvas');cv.width=cw;cv.height=ch;
+ gzDraw(cv.getContext('2d'),cw,ch,gz.s*Math.max(W,H)/1000*sc,gz.k,gz.c);
+ fabric.Image.fromURL(cv.toDataURL('image/jpeg',.92),img=>{
+  canvas.getObjects().filter(o=>o.gz).forEach(o=>canvas.remove(o));
+  img.set({name:L('نقش')+' '+L(GZ.find(g=>g[0]===gz.k)[1]),fx:{},gz:Object.assign({},gz,{c:gz.c.slice()})});canvas.add(img);setAsBackground(img);
+ });
+}
+let gzT;function gzLive(){gzThumbs();if(canvas.getObjects().some(o=>o.gz)){clearTimeout(gzT);gzT=setTimeout(gzApply,250)}}
+
+/* ---------- v6: client proof watermark ---------- */
+function wmLayer(txt){
+ const s=Math.max(W,H)/1000,fs=Math.round(30*s),t=document.createElement('canvas'),x=t.getContext('2d'),font=`800 ${fs}px Vazirmatn, sans-serif`;
+ x.font=font;const tw=x.measureText(txt).width;t.width=Math.ceil(tw+fs*4);t.height=Math.ceil(fs*5);
+ x.font=font;x.textAlign='center';x.textBaseline='middle';x.direction=isRTL(txt)?'rtl':'ltr';
+ x.lineWidth=Math.max(1,fs/14);x.strokeStyle='rgba(0,0,0,.28)';x.fillStyle='rgba(255,255,255,.6)';
+ x.strokeText(txt,t.width/2,t.height/2);x.fillText(txt,t.width/2,t.height/2);
+ const d=Math.hypot(W,H)*1.1;
+ return new fabric.Rect({left:W/2,top:H/2,originX:'center',originY:'center',width:d,height:d,angle:-30,fill:new fabric.Pattern({source:t,repeat:'repeat'}),selectable:false,evented:false,objectCaching:false});
+}
+
+/* ---------- v6: pinch to zoom and two-finger pan on touch screens ---------- */
+{
+ const stg=$('#stage');let pz=null,raf=0;
+ const dist=(a,b)=>Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),mid=(a,b)=>[(a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2];
+ const stop=()=>{if(!pz)return;pz=null;canvas.selection=true;canvas.skipTargetFind=false;canvas.requestRenderAll()};
+ stg.addEventListener('touchstart',e=>{
+  if(e.touches.length!==2)return;
+  const[a,b]=e.touches,[mx,my]=mid(a,b);pz={d:dist(a,b)||1,z:Z,mx,my,nz:Z,nmx:mx,nmy:my};
+  canvas._currentTransform=null;canvas._groupSelector=null;canvas.selection=false;canvas.skipTargetFind=true;
+  e.preventDefault();e.stopPropagation();
+ },{capture:true,passive:false});
+ stg.addEventListener('touchmove',e=>{
+  if(!pz)return;e.preventDefault();e.stopPropagation();if(e.touches.length<2)return;
+  const[a,b]=e.touches;[pz.nmx,pz.nmy]=mid(a,b);pz.nz=pz.z*dist(a,b)/pz.d;
+  if(raf)return;
+  raf=requestAnimationFrame(()=>{raf=0;if(!pz)return;
+   const el=canvas.wrapperEl,r0=el.getBoundingClientRect(),fx=(pz.mx-r0.left)/r0.width,fy=(pz.my-r0.top)/r0.height;
+   if(Math.abs(pz.nz-Z)>.002)applyZoom(pz.nz);
+   const r1=el.getBoundingClientRect();stg.scrollBy(r1.left+fx*r1.width-pz.nmx,r1.top+fy*r1.height-pz.nmy);
+   pz.mx=pz.nmx;pz.my=pz.nmy;
+  });
+ },{capture:true,passive:false});
+ stg.addEventListener('touchend',e=>{if(pz&&e.touches.length<2){e.stopPropagation();stop()}},{capture:true});
+ stg.addEventListener('touchcancel',stop,{capture:true});
 }
 
 /* ---------- i18n ---------- */
@@ -1737,6 +1991,65 @@ SVG خوانده نشد|Couldn't read the SVG|SVG konnte nicht gelesen werden|Im
 متن برای کد QR خیلی طولانی است|The text is too long for a QR code|Der Text ist zu lang für einen QR-Code|Le texte est trop long pour un code QR|El texto es demasiado largo para un código QR|النص طويل جدًا لرمز QR|Metin QR kod için çok uzun|Текст слишком длинный для QR-кода
 کد QR به‌روز شد|QR code updated|QR-Code aktualisiert|Code QR mis à jour|Código QR actualizado|تم تحديث رمز QR|QR kod güncellendi|QR-код обновлён
 کد QR اضافه شد|QR code added|QR-Code hinzugefügt|Code QR ajouté|Código QR añadido|تمت إضافة رمز QR|QR kod eklendi|QR-код добавлен
+طرح‌های من|My designs|Meine Designs|Mes créations|Mis diseños|تصاميمي|Tasarımlarım|Мои дизайны
++ طرح تازه|+ New design|+ Neues Design|+ Nouvelle création|+ Nuevo diseño|+ تصميم جديد|+ Yeni tasarım|+ Новый дизайн
+باز کردن|Open|Öffnen|Ouvrir|Abrir|فتح|Aç|Открыть
+کپی|Copy|Kopie|Copie|Copia|نسخة|Kopya|Копия
+در حال ویرایش|Editing now|Wird bearbeitet|En cours|Editando|قيد التحرير|Düzenleniyor|Редактируется
+مطمئنید؟ حذف|Sure? Delete|Sicher? Löschen|Sûr ? Supprimer|¿Seguro? Eliminar|متأكد؟ احذف|Emin misiniz? Sil|Точно? Удалить
+هنوز طرحی ذخیره نشده است.|No saved designs yet.|Noch keine gespeicherten Designs.|Aucune création enregistrée.|Aún no hay diseños guardados.|لا توجد تصاميم محفوظة بعد.|Henüz kayıtlı tasarım yok.|Сохранённых дизайнов пока нет.
+گالری طرح‌ها در این نما در دسترس نیست؛ از «ذخیره فایل پروژه» استفاده کنید.|The design gallery is not available in this view; use "Save project file".|Die Design-Galerie ist in dieser Ansicht nicht verfügbar; nutzen Sie „Projektdatei speichern“.|La galerie n'est pas disponible ici ; utilisez « Enregistrer le fichier projet ».|La galería no está disponible en esta vista; usa «Guardar archivo de proyecto».|معرض التصاميم غير متاح هنا؛ استخدم «حفظ ملف المشروع».|Tasarım galerisi bu görünümde yok; "Proje dosyasını kaydet"i kullanın.|Галерея недоступна в этом окне; используйте «Сохранить файл проекта».
+فضای استفاده‌شده|Storage used|Belegter Speicher|Espace utilisé|Espacio usado|المساحة المستخدمة|Kullanılan alan|Занято места
+طرح‌ها فقط در همین مرورگر یا دستگاه نگه داشته می‌شوند.|Designs are kept only in this browser or device.|Designs werden nur in diesem Browser bzw. Gerät gespeichert.|Les créations restent uniquement dans ce navigateur ou cet appareil.|Los diseños se guardan solo en este navegador o dispositivo.|تُحفظ التصاميم في هذا المتصفح أو الجهاز فقط.|Tasarımlar yalnızca bu tarayıcıda veya cihazda saklanır.|Дизайны хранятся только в этом браузере или на устройстве.
+طرح پیدا نشد|Design not found|Design nicht gefunden|Création introuvable|Diseño no encontrado|لم يُعثر على التصميم|Tasarım bulunamadı|Дизайн не найден
+طرح باز شد|Design opened|Design geöffnet|Création ouverte|Diseño abierto|تم فتح التصميم|Tasarım açıldı|Дизайн открыт
+کپی ساخته شد|Copy created|Kopie erstellt|Copie créée|Copia creada|تم إنشاء نسخة|Kopya oluşturuldu|Копия создана
+طرح حذف شد|Design deleted|Design gelöscht|Création supprimée|Diseño eliminado|تم حذف التصميم|Tasarım silindi|Дизайн удалён
+(کپی)|(copy)|(Kopie)|(copie)|(copia)|(نسخة)|(kopya)|(копия)
+سبک متن|Text style|Textstil|Style du texte|Estilo de texto|نمط النص|Metin stili|Стиль текста
+سه‌بعدی|3D|3D|3D|3D|ثلاثي الأبعاد|3B|3D
+سایه بلند|Long shadow|Lange Schatten|Ombre longue|Sombra larga|ظل طويل|Uzun gölge|Длинная тень
+برچسبی|Sticker|Sticker|Sticker|Pegatina|ملصق|Çıkartma|Стикер
+دورخط دوتایی|Double outline|Doppelte Kontur|Double contour|Doble contorno|إطار مزدوج|Çift kontur|Двойной контур
+رترو|Retro|Retro|Rétro|Retro|ريترو|Retro|Ретро
+توخالی|Hollow|Hohl|Creux|Hueco|مفرّغ|İçi boş|Контурный
+رنگ سبک|Style colour|Stilfarbe|Couleur du style|Color del estilo|لون النمط|Stil rengi|Цвет стиля
+ضخامت خط|Line width|Linienstärke|Épaisseur du trait|Grosor de línea|سُمك الخط|Çizgi kalınlığı|Толщина линии
+ضخامت دورخط|Outline width|Konturstärke|Épaisseur du contour|Grosor del contorno|سُمك الإطار|Kontur kalınlığı|Толщина контура
+عمق|Depth|Tiefe|Profondeur|Profundidad|العمق|Derinlik|Глубина
+این سبک‌ها در PNG، JPG و PDF کامل‌اند؛ در خروجی SVG متن ساده می‌شود.|These styles are complete in PNG, JPG and PDF; SVG export keeps plain text.|Diese Stile erscheinen vollständig in PNG, JPG und PDF; im SVG-Export bleibt der Text schlicht.|Ces styles sont complets en PNG, JPG et PDF ; en SVG le texte reste simple.|Estos estilos se ven completos en PNG, JPG y PDF; en SVG el texto queda simple.|تظهر هذه الأنماط كاملة في PNG وJPG وPDF؛ وفي SVG يبقى النص بسيطًا.|Bu stiller PNG, JPG ve PDF'de tam görünür; SVG'de metin sade kalır.|Эти стили полностью видны в PNG, JPG и PDF; в SVG текст остаётся простым.
+عددی برای تغییر پیدا نشد|No numbers to change|Keine Zahlen zum Ändern|Aucun nombre à modifier|No hay números que cambiar|لا توجد أرقام لتغييرها|Değiştirilecek sayı yok|Нет чисел для изменения
+اعداد و تاریخ فارسی|Persian numbers and date|Persische Zahlen und Datum|Chiffres et date persans|Números y fecha persas|الأرقام والتاريخ الفارسي|Farsça sayılar ve tarih|Персидские цифры и дата
+۱۲۳ فارسی|۱۲۳ Persian|۱۲۳ Persisch|۱۲۳ persan|۱۲۳ persa|۱۲۳ فارسي|۱۲۳ Farsça|۱۲۳ персидские
+123 لاتین|123 Latin|123 Lateinisch|123 latins|123 latinos|123 لاتيني|123 Latin|123 латинские
+جداکننده هزارگان|Thousands separator|Tausendertrennzeichen|Séparateur de milliers|Separador de miles|فاصل الآلاف|Binlik ayırıcı|Разделитель тысяч
+افزودن تومان|Add «toman»|„Toman“ anhängen|Ajouter « toman »|Añadir «tomán»|إضافة «تومان»|«Tümen» ekle|Добавить «туман»
+افزودن تاریخ امروز (شمسی)|Add today's date (Persian calendar)|Heutiges Datum (pers. Kalender)|Date du jour (calendrier persan)|Fecha de hoy (calendario persa)|إضافة تاريخ اليوم (هجري شمسي)|Bugünün tarihi (İran takvimi)|Сегодняшняя дата (иранский календарь)
+نقش‌های ایرانی|Persian patterns|Persische Muster|Motifs persans|Patrones persas|زخارف فارسية|İran desenleri|Персидские узоры
+نقش‌های هندسی ساخت داخلی؛ روی هر نقش بزنید تا پس‌زمینه شود.|Built-in geometric patterns; tap one to make it the background.|Integrierte geometrische Muster; tippen Sie eines an, um es als Hintergrund zu nutzen.|Motifs géométriques intégrés ; touchez-en un pour l'utiliser en fond.|Patrones geométricos integrados; toca uno para usarlo de fondo.|زخارف هندسية مدمجة؛ انقر على واحدة لتصبح خلفية.|Yerleşik geometrik desenler; arka plan yapmak için birine dokunun.|Встроенные геометрические узоры; нажмите, чтобы сделать фоном.
+خاتم|Khatam star|Khatam-Stern|Étoile khatam|Estrella khatam|نجمة خاتم|Hatem yıldızı|Звезда хатам
+ستاره شش‌پر|Six-point star|Sechszackiger Stern|Étoile à six branches|Estrella de seis puntas|نجمة سداسية|Altı köşeli yıldız|Шестиконечная звезда
+شمسه|Shamseh rosette|Shamseh-Rosette|Rosace shamseh|Roseta shamseh|شمسة|Şemse|Розетка шамсе
+بته‌جقه|Paisley (boteh)|Paisley (Boteh)|Paisley (boteh)|Cachemir (boteh)|بُتة (بيزلي)|Şal deseni (boteh)|Пейсли (бутэ)
+گل هندسی|Geometric flower|Geometrische Blume|Fleur géométrique|Flor geométrica|زهرة هندسية|Geometrik çiçek|Геометрический цветок
+کاشی ستاره و چلیپا|Star-and-cross tile|Stern-und-Kreuz-Fliese|Carreau étoile et croix|Azulejo estrella y cruz|بلاطة النجمة والصليب|Yıldız ve haç çini|Плитка «звезда и крест»
+فیروزه‌ای|Turquoise|Türkis|Turquoise|Turquesa|فيروزي|Turkuaz|Бирюзовый
+لاجوردی|Lapis blue|Lapisblau|Lapis-lazuli|Azul lapislázuli|لازوردي|Lacivert|Лазурит
+خاکی|Earth|Erde|Terre|Tierra|ترابي|Toprak|Земляной
+یلدا|Yalda|Yalda|Yalda|Yalda|يلدا|Yalda|Ялда
+رنگ‌های برند|Brand colours|Markenfarben|Couleurs de marque|Colores de marca|ألوان العلامة|Marka renkleri|Цвета бренда
+زمینه|Ground|Grund|Fond|Fondo|الأرضية|Zemin|Фон
+نقش|Pattern|Muster|Motif|Patrón|زخرفة|Desen|Узор
+تأکید|Accent|Akzent|Accent|Acento|تمييز|Vurgu|Акцент
+اندازه نقش|Pattern size|Mustergröße|Taille du motif|Tamaño del patrón|حجم الزخرفة|Desen boyutu|Размер узора
+واترمارک پیش‌نمایش (برای فرستادن نمونه به مشتری پیش از تحویل)|Preview watermark (to send a proof to a client before delivery)|Vorschau-Wasserzeichen (Entwurf an Kunden vor der Lieferung)|Filigrane d'aperçu (épreuve pour le client avant livraison)|Marca de agua de vista previa (prueba para el cliente antes de entregar)|علامة مائية للمعاينة (لإرسال نسخة للعميل قبل التسليم)|Önizleme filigranı (teslimden önce müşteriye prova göndermek için)|Водяной знак превью (для отправки клиенту до сдачи)
+متن واترمارک، مثلاً نام استودیو|Watermark text, e.g. your studio name|Wasserzeichentext, z. B. Studioname|Texte du filigrane, ex. nom du studio|Texto de la marca, p. ej. nombre del estudio|نص العلامة المائية، مثل اسم الاستوديو|Filigran metni, ör. stüdyo adı|Текст знака, например название студии
+پیش‌نمایش|Preview|Vorschau|Aperçu|Vista previa|معاينة|Önizleme|Превью
+اشتراک‌گذاری|Share|Teilen|Partager|Compartir|مشاركة|Paylaş|Поделиться
+اشتراک‌گذاری فایل در این دستگاه پشتیبانی نمی‌شود؛ از دانلود استفاده کنید|Sharing files is not supported on this device; use Download|Teilen von Dateien wird hier nicht unterstützt; nutzen Sie Herunterladen|Le partage de fichiers n'est pas pris en charge ici ; utilisez Télécharger|Compartir archivos no es compatible aquí; usa Descargar|مشاركة الملفات غير مدعومة على هذا الجهاز؛ استخدم التنزيل|Bu cihazda dosya paylaşımı desteklenmiyor; İndir'i kullanın|Отправка файлов здесь не поддерживается; используйте «Скачать»
+اشتراک‌گذاری انجام نشد؛ از دانلود استفاده کنید|Sharing failed; use Download|Teilen fehlgeschlagen; nutzen Sie Herunterladen|Échec du partage ; utilisez Télécharger|No se pudo compartir; usa Descargar|تعذّرت المشاركة؛ استخدم التنزيل|Paylaşılamadı; İndir'i kullanın|Не удалось поделиться; используйте «Скачать»
+پست شب یلدا|Yalda night post|Yalda-Nacht-Post|Post nuit de Yalda|Post noche de Yalda|منشور ليلة يلدا|Yalda gecesi gönderisi|Пост ночи Ялды
+روی گوشی: با دو انگشت بزرگ‌نمایی و جابه‌جا کنید.|On phones: pinch with two fingers to zoom and move.|Am Handy: mit zwei Fingern zoomen und verschieben.|Sur téléphone : pincez à deux doigts pour zoomer et déplacer.|En el móvil: pellizca con dos dedos para ampliar y mover.|على الهاتف: استخدم إصبعين للتكبير والتحريك.|Telefonda: iki parmakla yakınlaştırın ve kaydırın.|На телефоне: двумя пальцами — масштаб и перемещение.
 `;
 const COLS=['fa','en','de','fr','es','ar','tr','ru'];
 const BUILTIN={fa:['فارسی','rtl','fa-IR'],en:['English','ltr','en'],de:['Deutsch','ltr','de-DE'],fr:['Français','ltr','fr-FR'],es:['Español','ltr','es-ES'],ar:['العربية','rtl','ar'],tr:['Türkçe','ltr','tr-TR'],ru:['Русский','ltr','ru-RU']};
@@ -1823,6 +2136,8 @@ function start(data){
  initLang();
  let saved=data&&data.doc;
  if(!saved){try{saved=localStorage.getItem('negareh.doc')}catch(e){}}
+ try{MY.cur=localStorage.getItem('negareh.cur')}catch(e){}
+ if(!MY.cur)setCur(newId());MY.fresh=!saved;
  renderDrawer();
  if(innerWidth<900){$('#drawer').classList.remove('open');$$('#rail button').forEach(b=>b.classList.remove('on'))}
  if(saved)restore(saved,()=>snap(true));else loadTemplate(TPL[0]);
