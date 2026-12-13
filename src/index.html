@@ -621,7 +621,7 @@ function snap(now){
  now?go():hist.t=setTimeout(go,300);
 }
 let warned=false;
-function persist(j){queueMy(j);try{localStorage.setItem('negareh.doc',j)}catch(e){if(!warned){warned=true;toast('پروژه برای ذخیره خودکار بزرگ است؛ از «ذخیره فایل پروژه» استفاده کنید')}}}
+function persist(j){queueMy(j);try{localStorage.setItem('negareh.doc',j);localStorage.setItem('negareh.docid',MY.cur)}catch(e){try{localStorage.removeItem('negareh.doc')}catch(_){}if(!warned){warned=true;toast('پروژه برای ذخیره خودکار بزرگ است؛ از «ذخیره فایل پروژه» استفاده کنید')}}}
 function updUndo(){$('#bUndo').disabled=hist.i<=0;$('#bRedo').disabled=hist.i>=hist.s.length-1}
 function jumpHist(k){if(k<0||k>=hist.s.length||k===hist.i)return;hist.i=k;restore(hist.s[k],()=>{persist(hist.s[k]);updUndo();if(tab==='layers')renderDrawer()})}
 function restore(j,cb){
@@ -1419,7 +1419,7 @@ function flushMy(){
 }
 function resetHist(){clearTimeout(hist.t);hist.s=[];hist.ts=[];hist.i=-1}
 /* before a template, a blank page or a project file replaces the board: keep the current design in the gallery and start a new one */
-function beginNew(){if(!MY.fresh){flushMy();setCur(newId())}MY.fresh=true;resetHist()}
+function beginNew(){if(!loading)snap(true);if(!MY.fresh){flushMy();setCur(newId())}MY.fresh=true;resetHist()}
 addEventListener('pagehide',()=>flushMy());
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushMy()});
 let myArm=null;
@@ -1439,7 +1439,7 @@ async function openMy(){
 $('#myList').addEventListener('click',async e=>{
  const q=s=>e.target.closest(s);let b;
  if(b=q('[data-myo]')){const id=b.dataset.myo;if(id===MY.cur){$('#dMy').close();return}
-  await flushMy();const r=await myGet(id).catch(()=>null);if(!r){toast('طرح پیدا نشد');return}
+  if(!loading)snap(true);await flushMy();const r=await myGet(id).catch(()=>null);let ok=false;try{ok=!!JSON.parse(r.json).c}catch(e){}if(!ok){toast('طرح پیدا نشد');return}
   resetHist();setCur(id);MY.fresh=false;restore(r.json,()=>{snap(true);toast('طرح باز شد')});$('#dMy').close();if(innerWidth<900)closeSheets();return}
  if(b=q('[data-myd]')){const r=await myGet(b.dataset.myd).catch(()=>null);if(!r)return;let j=r.json;try{const d=JSON.parse(j);d.title=(d.title||'')+' '+L('(کپی)');j=JSON.stringify(d)}catch(e){}
   await myPut(Object.assign({},r,{id:newId(),title:(r.title||'')+' '+L('(کپی)'),json:j,created:Date.now(),ts:Date.now()})).catch(()=>{});toast('کپی ساخته شد');openMy();return}
@@ -1569,10 +1569,10 @@ function wmLayer(txt){
 {
  const stg=$('#stage');let pz=null,raf=0;
  const dist=(a,b)=>Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),mid=(a,b)=>[(a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2];
- const stop=()=>{if(!pz)return;pz=null;canvas.selection=true;canvas.skipTargetFind=false;canvas.requestRenderAll()};
+ const stop=()=>{if(!pz)return;canvas.selection=pz.sel;pz=null;canvas.skipTargetFind=false;canvas.requestRenderAll()};
  stg.addEventListener('touchstart',e=>{
-  if(e.touches.length!==2)return;
-  const[a,b]=e.touches,[mx,my]=mid(a,b);pz={d:dist(a,b)||1,z:Z,mx,my,nz:Z,nmx:mx,nmy:my};
+  if(e.touches.length!==2||canvas.isDrawingMode)return;
+  const[a,b]=e.touches,[mx,my]=mid(a,b);pz={d:dist(a,b)||1,z:Z,mx,my,nz:Z,nmx:mx,nmy:my,sel:canvas.selection};
   canvas._currentTransform=null;canvas._groupSelector=null;canvas.selection=false;canvas.skipTargetFind=true;
   e.preventDefault();e.stopPropagation();
  },{capture:true,passive:false});
@@ -2137,10 +2137,13 @@ function start(data){
  let saved=data&&data.doc;
  if(!saved){try{saved=localStorage.getItem('negareh.doc')}catch(e){}}
  try{MY.cur=localStorage.getItem('negareh.cur')}catch(e){}
- if(!MY.cur)setCur(newId());MY.fresh=!saved;
+ if(!MY.cur)setCur(newId());
+ let docId=null;try{docId=localStorage.getItem('negareh.docid')}catch(e){}
+ if(saved&&!(data&&data.doc)&&docId&&docId!==MY.cur)saved=null;
  renderDrawer();
  if(innerWidth<900){$('#drawer').classList.remove('open');$$('#rail button').forEach(b=>b.classList.remove('on'))}
- if(saved)restore(saved,()=>snap(true));else loadTemplate(TPL[0]);
+ const boot=j=>{if(j)restore(j,()=>snap(true));else{MY.fresh=true;loadTemplate(TPL[0])}};
+ if(saved)boot(saved);else myGet(MY.cur).then(r=>boot(r&&r.json),()=>boot(null));
  window.claude?.hot?.snapshot?.(()=>({doc:serial()}));
  if(window.claude&&window.claude.use){
   window.claude.use('downloads').then(d=>{DL=d}).catch(()=>{});
