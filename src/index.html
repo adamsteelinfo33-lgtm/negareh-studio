@@ -1357,7 +1357,13 @@ $('#openProj').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then
 document.addEventListener('keydown',e=>{
  const tg=e.target,o=act(),m=e.ctrlKey||e.metaKey;
  if(/INPUT|TEXTAREA|SELECT/.test(tg.tagName)||(o&&o.isEditing))return;
- const k=e.key.toLowerCase();
+ if(e.isComposing||tg.isContentEditable||e.defaultPrevented)return;
+ // Keep editor shortcuts available on Persian and Arabic keyboards.
+ let k=e.key.toLowerCase();
+ if(m&&!e.altKey&&/^[\u0600-\u06ff]$/.test(k)){
+  if(/^Key[A-Z]$/.test(e.code))k=e.code.slice(3).toLowerCase();
+  else if(e.code==='Digit0')k='0';
+ }
  if(m&&k==='z'&&!e.shiftKey){e.preventDefault();undo()}
  else if(m&&(k==='y'||(k==='z'&&e.shiftKey))){e.preventDefault();redo()}
  else if(m&&k==='d'){e.preventDefault();dup()}
@@ -1373,7 +1379,7 @@ document.addEventListener('keydown',e=>{
  else if(o&&k.startsWith('arrow')){e.preventDefault();const s=e.shiftKey?10:1;if(k==='arrowleft')o.left-=s;if(k==='arrowright')o.left+=s;if(k==='arrowup')o.top-=s;if(k==='arrowdown')o.top+=s;o.setCoords();canvas.requestRenderAll();snap();renderProps()}
 });
 document.addEventListener('paste',e=>{
- if(/INPUT|TEXTAREA/.test(e.target.tagName)||(act()&&act().isEditing))return;
+ if(e.defaultPrevented||e.target.isContentEditable||/INPUT|TEXTAREA/.test(e.target.tagName)||(act()&&act().isEditing))return;
  const items=[...(e.clipboardData?.items||[])],im=items.find(i=>i.type.startsWith('image/'));
  if(im){e.preventDefault();readFile(im.getAsFile());return}
  const txt=e.clipboardData?.getData('text/plain');
