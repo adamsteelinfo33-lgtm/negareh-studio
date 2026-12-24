@@ -1,4 +1,5 @@
 # Publishes the app to GitHub Pages on every change to src/ or web/.
+# This must stay the only workflow that publishes to Pages: a second one (the Jekyll sample) replaced the app with the README.
 # All installed apps (Android, iOS, Windows, Mac, Linux, PWA) load this site, so they update too.
 name: Publish website
 on:
